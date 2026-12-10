@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "seed": "node src/seed.js",
     "data": "node scripts/print-data.js",
+    "pdf": "node scripts/test-pdf.js",
     "test": "node --test"
   },
   "dependencies": {
