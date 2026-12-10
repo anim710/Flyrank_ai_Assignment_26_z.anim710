@@ -1,0 +1,19 @@
+$ time curl -i -X POST http://localhost:3000/reports -H "Content-Type: application/json" -d '{"topic":"cats"}'
+HTTP/1.1 202 Accepted
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 64
+ETag: W/"40-05WTwKaP4ay7C8GjiG+gKUDtU8Y"
+Date: Thu, 10 Dec 2026 12:03:25 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"id":"e2f727e4-bba8-49a5-8b6e-abd9f052e701","status":"pending"}
+real	0m0.046s
+user	0m0.015s
+sys	0m0.000s
+
+$ curl -s http://localhost:3000/reports/e2f727e4-bba8-49a5-8b6e-abd9f052e701   # immediately
+{"id":"e2f727e4-bba8-49a5-8b6e-abd9f052e701","topic":"cats","status":"pending"}
+$ curl -s http://localhost:3000/reports/e2f727e4-bba8-49a5-8b6e-abd9f052e701   # ~10 s later
+{"id":"e2f727e4-bba8-49a5-8b6e-abd9f052e701","topic":"cats","status":"done","result":"Report on \"cats\": everything you never knew you needed to know.","finishedAt":"2026-12-10T12:03:33.897Z"}

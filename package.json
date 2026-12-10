@@ -4,7 +4,7 @@
   "description": "A7: slow work in an Inngest background job, status endpoint, and a cron heartbeat",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
+    "start": "node --env-file=dev.env src/index.js",
     "dev": "npx --yes inngest-cli@latest dev -u http://localhost:3000/api/inngest",
     "test": "node --test"
   },
@@ -17,6 +17,6 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.6"
   }
 }
