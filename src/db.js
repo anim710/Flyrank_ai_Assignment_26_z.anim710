@@ -13,6 +13,11 @@ export function openDb(file = path.join(ROOT, 'report.db')) {
       amount     INTEGER NOT NULL CHECK (amount > 0), -- whole currency units, no float money
       created_at TEXT    NOT NULL                     -- YYYY-MM-DD (UTC)
     );
+    CREATE TABLE IF NOT EXISTS reports (
+      id         INTEGER PRIMARY KEY,
+      path       TEXT    NOT NULL, -- relative to the project root, e.g. reports/7.pdf
+      created_at TEXT    NOT NULL  -- ISO-8601 UTC
+    );
   `);
   return db;
 }
