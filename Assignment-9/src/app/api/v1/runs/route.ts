@@ -5,6 +5,11 @@ import { runStore } from "@/lib/run-store";
 import { runRequestSchema, validateWorkflow } from "@/lib/workflow";
 
 export async function POST(req: Request): Promise<Response> {
+  // Requiring JSON forces a CORS preflight, so another site cannot start (and bill) runs
+  // with a "simple" text/plain or form request.
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return problem(415, "Unsupported media type", "Send the request body as application/json.");
+  }
   let body: unknown;
   try {
     body = await req.json();
