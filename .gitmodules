@@ -16,3 +16,6 @@
 [submodule "Assignment-6/flyrank-llm-api"]
 	path = Assignment-6/flyrank-llm-api
 	url = https://github.com/anim710/flyrankai_a6_z.anim710.git
+[submodule "capstone-1"]
+	path = capstone-1
+	url = https://github.com/anim710/flyrank-capstone-widget-platform_z.anim710.git
