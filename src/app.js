@@ -1,10 +1,15 @@
 import express from 'express';
 import path from 'node:path';
 import { ROOT } from './db.js';
-import { findReport, generateReport, fileLink } from './reports.js';
+import { findReport, findTodaysReport, generateReport, fileLink } from './reports.js';
 
 const problem = (res, status, title) =>
   res.status(status).type('application/problem+json').json({ type: 'about:blank', title, status });
+
+const isValidBody = (b) =>
+  b !== null && typeof b === 'object' && !Array.isArray(b) &&
+  Object.keys(b).every((k) => k === 'force') &&
+  (b.force === undefined || typeof b.force === 'boolean');
 
 export function createApp({ db, baseDir = ROOT }) {
   const app = express();
@@ -12,9 +17,27 @@ export function createApp({ db, baseDir = ROOT }) {
 
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
+  // shortcut: in-process lock, only dedupes within one server process; use a DB unique key per day if scaled out.
+  let inFlight = null;
+
   app.post('/reports', async (req, res) => {
-    const report = await generateReport(db, baseDir);
-    res.status(201).json({ id: report.id, file: fileLink(report.id) });
+    const body = req.body ?? {};
+    if (!isValidBody(body)) return problem(res, 400, 'Body must be empty or { "force": boolean }');
+    const reply = (status, { id }) => res.status(status).json({ id, file: fileLink(id) });
+
+    if (!body.force) {
+      const existing = findTodaysReport(db) ?? (inFlight && (await inFlight));
+      if (existing) return reply(200, existing);
+    }
+
+    // At most one Chromium render at a time, even for forced requests.
+    while (inFlight) await inFlight.catch(() => {});
+    const run = (inFlight = generateReport(db, baseDir));
+    try {
+      reply(201, await run);
+    } finally {
+      if (inFlight === run) inFlight = null;
+    }
   });
 
   // Look up the :id row once for both GET routes; anything that isn't a known id is a 404.

@@ -10,6 +10,13 @@ export function findReport(db, id) {
   return db.prepare('SELECT id, path, created_at FROM reports WHERE id = ?').get(id);
 }
 
+export function findTodaysReport(db) {
+  return db.prepare(`
+    SELECT id, path, created_at FROM reports
+    WHERE date(created_at) = date('now')
+    ORDER BY id DESC LIMIT 1`).get();
+}
+
 // Query -> render -> store. baseDir holds the reports/ folder; the DB stores paths relative to it.
 export async function generateReport(db, baseDir) {
   const tmp = path.join(baseDir, 'reports', `.tmp-${randomUUID()}.pdf`);
