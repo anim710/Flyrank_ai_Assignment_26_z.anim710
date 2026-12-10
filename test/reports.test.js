@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { reports, completeReport, failReport } from "../src/reports.js";
+import { reports, completeReport, failReport, countByStatus } from "../src/reports.js";
 
 beforeEach(() => {
   reports.clear();
@@ -30,4 +30,11 @@ test("failReport marks a pending report failed, and ignores unknown ids", () => 
   assert.deepEqual(reports.get("r1"), { id: "r1", topic: "cats", status: "failed", error: "boom" });
   failReport("forged", "boom");
   assert.equal(reports.has("forged"), false);
+});
+
+test("countByStatus counts pending, done and failed reports", () => {
+  reports.set("r2", { id: "r2", topic: "dogs", status: "pending" });
+  reports.set("r3", { id: "r3", topic: "fail", status: "failed" });
+  completeReport("r1", "x");
+  assert.deepEqual(countByStatus(), { pending: 1, done: 1, failed: 1 });
 });

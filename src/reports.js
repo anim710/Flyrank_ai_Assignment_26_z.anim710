@@ -16,3 +16,9 @@ export function failReport(id, error) {
   reports.set(id, { ...reports.get(id), status: "failed", error });
   return true;
 }
+
+export function countByStatus() {
+  const counts = { pending: 0, done: 0, failed: 0 };
+  for (const { status } of reports.values()) counts[status] += 1;
+  return counts;
+}

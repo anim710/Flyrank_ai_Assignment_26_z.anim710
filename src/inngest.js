@@ -1,5 +1,5 @@
 import { Inngest } from "inngest";
-import { completeReport, failReport } from "./reports.js";
+import { completeReport, failReport, countByStatus } from "./reports.js";
 
 // Dev mode (local Dev Server, no request signing) only when INNGEST_DEV=1 is set explicitly; see dev.env.
 export const inngest = new Inngest({ id: "report-api" });
@@ -34,4 +34,15 @@ const makeReport = inngest.createFunction(
   },
 );
 
-export const functions = [sayHello, makeReport];
+// Every minute, for testing only; a real summary would run daily, e.g. "0 8 * * *" (cron runs in UTC).
+const heartbeat = inngest.createFunction(
+  { id: "heartbeat", triggers: [{ cron: "* * * * *" }] },
+  async ({ logger }) => {
+    const { pending, done, failed } = countByStatus();
+    const summary = `heartbeat: ${pending} pending, ${done} done, ${failed} failed`;
+    logger.info(summary);
+    return summary;
+  },
+);
+
+export const functions = [sayHello, makeReport, heartbeat];
