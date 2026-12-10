@@ -1,0 +1,22 @@
+{
+  "name": "report-api",
+  "version": "1.0.0",
+  "description": "A7: slow work in an Inngest background job, status endpoint, and a cron heartbeat",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "npx --yes inngest-cli@latest dev -u http://localhost:3000/api/inngest",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "inngest": "^4.27.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
