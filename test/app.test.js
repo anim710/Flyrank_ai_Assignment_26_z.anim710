@@ -51,3 +51,16 @@ test("GET /reports/:id returns 404 for an unknown id", async () => {
   const res = await fetch(`${base}/reports/does-not-exist`);
   assert.equal(res.status, 404);
 });
+
+for (const [label, body] of [
+  ["missing", {}],
+  ["blank", { topic: "   " }],
+  ["not a string", { topic: 42 }],
+]) {
+  test(`POST /reports with ${label} topic returns 400 and sends no event`, async () => {
+    sent.length = 0;
+    const res = await postReport(body);
+    assert.equal(res.status, 400);
+    assert.equal(sent.length, 0);
+  });
+}

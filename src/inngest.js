@@ -1,5 +1,5 @@
 import { Inngest } from "inngest";
-import { reports } from "./reports.js";
+import { completeReport, failReport } from "./reports.js";
 
 // Dev mode (local Dev Server, no request signing) only when INNGEST_DEV=1 is set explicitly; see dev.env.
 export const inngest = new Inngest({ id: "report-api" });
@@ -13,15 +13,23 @@ const sayHello = inngest.createFunction(
 );
 
 const makeReport = inngest.createFunction(
-  { id: "make-report", triggers: [{ event: "report/requested" }] },
+  {
+    id: "make-report",
+    triggers: [{ event: "report/requested" }],
+    retries: 2,
+    // Runs once all attempts are used up, so the status endpoint can say "failed" instead of "pending" forever.
+    onFailure: ({ event, error }) => {
+      failReport(event.data.event.data.id, error.message);
+    },
+  },
   async ({ event, step }) => {
     const { id, topic } = event.data;
     // Stand-in for real slow work: an AI call, a big export.
     await step.sleep("do-the-slow-work", "8s");
     return step.run("build-report", () => {
+      if (topic === "fail") throw new Error("The report oven is broken!");
       const result = `Report on "${topic}": everything you never knew you needed to know.`;
-      reports.set(id, { id, topic, status: "done", result, finishedAt: new Date().toISOString() });
-      return result;
+      return { built: completeReport(id, result) };
     });
   },
 );
